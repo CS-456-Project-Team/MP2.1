@@ -86,7 +86,7 @@ def get_current_session():
 
     return session
 
-# 
+# Validates the CSRF token for a given session
 def validate_csrf(session):
     # Validates the CSRF token against the token stored in the session
     submitted_token = request.form.get("csrf_token", "")
@@ -96,6 +96,28 @@ def validate_csrf(session):
         session["csrf_token"].encode()
     ):
         abort(403)
+
+# Verifies that the current session belongs to the specified username
+def verify_ownership(session, username):
+
+    # TODO: Retrieve the authenticated username from the session
+
+    # TODO: Compare it with the requested username
+
+    # TODO: Return HTTP 403 if the usernames do not match
+
+    abort(501)
+
+# Verifies that the current session belongs to an admin user
+def verify_admin(session):
+
+    # TODO: Retrieve the authenticated username
+
+    # TODO: Retrieve the user's role from the users dictionary
+
+    # TODO: Return HTTP 403 if the role is not "admin"
+
+    abort(501)
 
 # Prevents caching of responses
 @app.after_request
@@ -114,11 +136,35 @@ def home():
     if session is None:
         return redirect(url_for("login"))
 
+    username = session["username"]
+    role = users[username]["role"]
+
     return render_template_string("""
         <h1>Secure Notes</h1>
 
         <p>Welcome, {{ username }}!</p>
-        <p>You have an authenticated session.</p>
+        <p>Role: {{ role }}</p>
+
+        <h2>Navigation</h2>
+
+        <a href="{{ url_for('view_note', username=username) }}">
+            View My Note
+        </a>
+
+        <br><br>
+
+        <a href="{{ url_for('edit_note', username=username) }}">
+            Edit My Note
+        </a>
+
+        <br><br>
+
+        {% if role == "admin" %}
+            <a href="{{ url_for('admin_dashboard') }}">
+                Admin Dashboard
+            </a>
+            <br><br>
+        {% endif %}
 
         <form action="{{ url_for('logout') }}" method="POST">
             <input type="hidden" name="csrf_token"
@@ -126,7 +172,9 @@ def home():
 
             <button type="submit">Logout</button>
         </form>
-    """, username=session["username"],
+
+    """, username=username,
+         role=role,
          csrf_token=session["csrf_token"])
 
 # Defines the login route for the Secure Notes application
@@ -187,16 +235,16 @@ def logout():
 
     validate_csrf(session)
 
-    # Retrieve the session identifier
+    # Retrieves the session identifier
     token = request.cookies.get("session_id")
 
-    # Remove the server-side session
+    # Removes the server-side session
     sessions.pop(hash_token(token), None)
 
-    # Redirect the user to the login page
+    # Redirects the user to the login page
     response = make_response(redirect(url_for("login")))
 
-    # Remove the session cookie from the browser
+    # Removes the session cookie from the browser
     response.delete_cookie(
         "session_id",
         secure=True,
@@ -205,6 +253,131 @@ def logout():
     )
 
     return response
+
+# Defines the route to view a user's note in the Secure Notes application
+@app.route("/note/<username>")
+def view_note(username):
+
+    session = get_current_session()
+
+    if session is None:
+        return redirect(url_for("login"))
+
+    # TODO: Verify resource ownership
+
+    # TODO: Retrieve the user's note from the notes dictionary
+
+    abort(501)
+
+    return render_template_string("""
+        <h1>My Private Note</h1>
+
+        <p>{{ note }}</p>
+
+        <a href="{{ url_for('edit_note', username=username) }}">
+            Edit Note
+        </a>
+
+        <br><br>
+
+        <a href="{{ url_for('home') }}">
+            Return to Homepage
+        </a>
+
+    """, note=note, username=username)
+
+
+# Defines the route for editing a user's private note
+# Defines the route for editing a user's private note
+@app.route("/note/<username>/edit", methods=["GET", "POST"])
+def edit_note(username):
+
+    session = get_current_session()
+
+    if session is None:
+        return redirect(url_for("login"))
+
+    # TODO: Verify resource ownership
+
+    if request.method == "POST":
+
+        # TODO: Validate the CSRF token
+
+        # TODO: Retrieve the updated note from request.form
+
+        # TODO: Update the user's note in the notes dictionary
+
+        # TODO: Redirect to the view_note route
+
+        abort(501)
+
+    # TODO: Retrieve the current note from the notes dictionary
+
+    abort(501)
+
+    return render_template_string("""
+        <h1>Edit My Note</h1>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <textarea name="note" rows="8" cols="50"
+                      required>{{ note }}</textarea>
+
+            <br><br>
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <br>
+
+        <a href="{{ url_for('home') }}">Return to Homepage</a>
+
+    """, note=note, csrf_token=session["csrf_token"])
+
+# Defines the route for the admin dashboard
+@app.route("/admin")
+def admin_dashboard():
+
+    session = get_current_session()
+
+    if session is None:
+        return redirect(url_for("login"))
+
+    # TODO: Verify administrator privileges using verify_admin()
+
+    abort(501)
+
+    return render_template_string("""
+        <h1>Admin Dashboard</h1>
+
+        <h2>Registered Users</h2>
+
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+            </tr>
+
+            {% for username, role in accounts.items() %}
+                <tr>
+                    <td>{{ username }}</td>
+                    <td>{{ role }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+        <br>
+
+        <a href="{{ url_for('home') }}">
+            Return to Homepage
+        </a>
+
+    """, accounts={username: user["role"]
+                   for username, user in users.items()})
+
 
 if __name__ == "__main__":
     # Starts the Flask application with HTTPS using an ad hoc SSL context
