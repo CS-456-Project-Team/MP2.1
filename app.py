@@ -100,24 +100,18 @@ def validate_csrf(session):
 # Verifies that the current session belongs to the specified username
 def verify_ownership(session, username):
 
-    # TODO: Retrieve the authenticated username from the session
-
-    # TODO: Compare it with the requested username
-
-    # TODO: Return HTTP 403 if the usernames do not match
-
-    abort(501)
+    session_username = session["username"]
+    if username != session_username:
+        abort(403)
 
 # Verifies that the current session belongs to an admin user
 def verify_admin(session):
+    session_username = session["username"]
+    user = users[session_username]
+    role = user["role"]
+    if role != "admin":
+        abort(403)
 
-    # TODO: Retrieve the authenticated username
-
-    # TODO: Retrieve the user's role from the users dictionary
-
-    # TODO: Return HTTP 403 if the role is not "admin"
-
-    abort(501)
 
 # Prevents caching of responses
 @app.after_request
