@@ -257,7 +257,7 @@ def view_note(username):
     if session is None:
         return redirect(url_for("login"))
 
-    # TODO: Verify resource ownership
+    verify_ownership(session, username)
 
     # TODO: Retrieve the user's note from the notes dictionary
 
@@ -291,11 +291,11 @@ def edit_note(username):
     if session is None:
         return redirect(url_for("login"))
 
-    # TODO: Verify resource ownership
+    verify_ownership(session, username)
 
     if request.method == "POST":
 
-        # TODO: Validate the CSRF token
+        validate_csrf(session)
 
         # TODO: Retrieve the updated note from request.form
 
@@ -340,7 +340,7 @@ def admin_dashboard():
     if session is None:
         return redirect(url_for("login"))
 
-    # TODO: Verify administrator privileges using verify_admin()
+    verify_admin(session)
 
     abort(501)
 
