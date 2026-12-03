@@ -261,8 +261,6 @@ def view_note(username):
 
     note = notes.get(username, "")
 
-    abort(501)
-
     return render_template_string("""
         <h1>My Private Note</h1>
 
@@ -303,11 +301,7 @@ def edit_note(username):
 
         return redirect(url_for("view_note", username = username))
 
-        abort(501)
-
     note = notes.get(username, "")
-
-    abort(501)
 
     return render_template_string("""
         <h1>Edit My Note</h1>
@@ -341,8 +335,6 @@ def admin_dashboard():
         return redirect(url_for("login"))
 
     verify_admin(session)
-
-    abort(501)
 
     return render_template_string("""
         <h1>Admin Dashboard</h1>
