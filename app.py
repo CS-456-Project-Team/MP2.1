@@ -259,7 +259,7 @@ def view_note(username):
 
     verify_ownership(session, username)
 
-    # TODO: Retrieve the user's note from the notes dictionary
+    note = notes.get(username, "")
 
     abort(501)
 
@@ -297,15 +297,15 @@ def edit_note(username):
 
         validate_csrf(session)
 
-        # TODO: Retrieve the updated note from request.form
+        note = request.form.get("note", "")
 
-        # TODO: Update the user's note in the notes dictionary
+        notes[username] = note
 
-        # TODO: Redirect to the view_note route
+        return redirect(url_for("view_note", username = username))
 
         abort(501)
 
-    # TODO: Retrieve the current note from the notes dictionary
+    note = notes.get(username, "")
 
     abort(501)
 
