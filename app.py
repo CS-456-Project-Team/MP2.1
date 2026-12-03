@@ -259,9 +259,7 @@ def view_note(username):
 
     verify_ownership(session, username)
 
-    # TODO: Retrieve the user's note from the notes dictionary
-
-    abort(501)
+    note = notes.get(username, "")
 
     return render_template_string("""
         <h1>My Private Note</h1>
@@ -297,17 +295,13 @@ def edit_note(username):
 
         validate_csrf(session)
 
-        # TODO: Retrieve the updated note from request.form
+        note = request.form.get("note", "")
 
-        # TODO: Update the user's note in the notes dictionary
+        notes[username] = note
 
-        # TODO: Redirect to the view_note route
+        return redirect(url_for("view_note", username = username))
 
-        abort(501)
-
-    # TODO: Retrieve the current note from the notes dictionary
-
-    abort(501)
+    note = notes.get(username, "")
 
     return render_template_string("""
         <h1>Edit My Note</h1>
@@ -341,8 +335,6 @@ def admin_dashboard():
         return redirect(url_for("login"))
 
     verify_admin(session)
-
-    abort(501)
 
     return render_template_string("""
         <h1>Admin Dashboard</h1>
